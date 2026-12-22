@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Legacy Viper — Jogo da Cobrinha</title>
+<meta name="description" content="Legacy Viper: o jogo da cobrinha da Legacy Patrimony. Pegue as moedas douradas, suba de nível e bata seu recorde.">
+<meta name="theme-color" content="#062015">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#04150c;--panel:#0a2a18;--panel2:#0e3a20;--line:#c9a227;--gold:#f2c94c;--gold2:#ffe27a;--green:#57e389;--green2:#8dff6a;--text:#f4fff6;--muted:#b9d8c0;--danger:#ff7a6b;--radius:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);
+ background:radial-gradient(900px 500px at 50% -10%,#14532d 0%,transparent 60%),radial-gradient(700px 400px at 90% 110%,#3a2c05 0%,transparent 55%),var(--bg);
+ display:flex;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.wrap{width:min(96vw,520px);text-align:center}
+.brand{margin:2px 0 0;font-size:clamp(28px,8vw,42px);letter-spacing:3px;font-weight:900;
+ background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#a97e12);-webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:0 0 24px rgba(242,201,76,.15)}
+.sub{color:var(--muted);margin:2px 0 10px;font-size:15px}
+.sub b{color:var(--green2)}
+.hud{display:flex;gap:8px;margin:10px 0}
+.hud div{flex:1;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:7px 4px 9px}
+.hud span{display:block;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.hud b{font-size:24px;color:var(--gold2);line-height:1.1}
+.stage{position:relative}
+canvas{width:100%;aspect-ratio:1;display:block;background:#071f10;border:2px solid var(--line);border-radius:var(--radius);
+ box-shadow:0 12px 34px rgba(0,0,0,.55),inset 0 0 0 4px rgba(0,0,0,.25);touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+ background:rgba(3,18,9,.82);border-radius:var(--radius);padding:20px;backdrop-filter:blur(2px)}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0;font-size:clamp(24px,7vw,34px);color:var(--gold2);letter-spacing:1px}
+.overlay p{margin:0;color:var(--muted);max-width:34ch;line-height:1.45}
+.overlay .big{font-size:44px;font-weight:900;color:var(--green2);line-height:1}
+.snake-demo{font-size:34px;letter-spacing:2px;animation:wiggle 1.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:translateX(-8px) rotate(-3deg)}50%{transform:translateX(8px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.snake-demo{animation:none}}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:900;border-radius:999px;padding:15px 30px;font-size:18px;
+ background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;box-shadow:0 6px 18px rgba(242,201,76,.35)}
+.btn:active{transform:translateY(1px)}
+.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid rgba(201,162,39,.6);box-shadow:none;padding:12px 22px;font-size:16px}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+.controls{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.msg{min-height:24px;color:var(--gold2);font-weight:700;margin-top:8px}
+.pad{display:grid;grid-template-columns:repeat(3,76px);justify-content:center;gap:8px;margin-top:8px}
+.pad button{height:64px;font-size:26px;border-radius:16px;border:1px solid rgba(201,162,39,.55);
+ background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--green2);cursor:pointer;font-weight:900}
+.pad button:active{background:#175c31}
+.pad .empty{visibility:hidden}
+.hint{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.5}
+footer{color:#7fa389;font-size:12px;margin-top:12px}
+footer a{color:var(--muted)}
+.speeds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.speeds button{appearance:none;cursor:pointer;font:inherit;font-weight:800;border-radius:999px;padding:10px 16px;font-size:15px;
+ background:var(--panel2);color:var(--muted);border:1px solid rgba(201,162,39,.55)}
+.speeds button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;border-color:transparent}
+.hist{width:min(88%,320px);background:rgba(10,42,24,.75);border:1px solid rgba(201,162,39,.45);border-radius:14px;padding:8px 14px}
+.hist h3{margin:2px 0 6px;font-size:13px;letter-spacing:2px;color:var(--gold2);text-transform:uppercase}
+.hist ol{margin:0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:1.55;text-align:left}
+.hist li{display:flex;justify-content:space-between;gap:10px}
+.hist b{color:var(--green2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== MODO NOSTALGIA: celular antigo generico (sem marca) =====
+   Mesmas metricas/proporcoes do layout aprovado: wrap 520, HUD, canvas
+   quadrado, pad 76x64. So muda a "roupa": carcaca, LCD esverdeado pixelado,
+   teclado fisico. Mecanica/placar/velocidades/historico intactos. */
+body.retro{background:radial-gradient(800px 480px at 50% -8%,#3d4a3a 0%,transparent 60%),#141a12}
+body.retro .wrap{position:relative;background:linear-gradient(160deg,#4a5560,#2e353c 45%,#232a30);
+ border:3px solid #14181c;border-radius:44px;padding:34px 18px 20px;
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.65)}
+body.retro .wrap::before{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);
+ width:84px;height:8px;border-radius:99px;background:#14181c;
+ box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.18)}
+body.retro .brand{font-family:"Courier New",ui-monospace,monospace;letter-spacing:4px;
+ background:none;-webkit-text-fill-color:#dfe6ea;color:#dfe6ea;text-shadow:0 2px 2px rgba(0,0,0,.7)}
+body.retro .sub{color:#aeb9c0;font-family:"Courier New",ui-monospace,monospace}
+body.retro .sub b{color:#cfe08a}
+body.retro .hud div{background:linear-gradient(180deg,#b9c48c,#a7b57c);border:2px solid #2c331f;border-radius:8px;
+ box-shadow:inset 0 0 12px rgba(44,51,31,.45)}
+body.retro .hud span{color:#3a4429;font-family:"Courier New",ui-monospace,monospace;font-weight:700}
+body.retro .hud b{color:#1c2611;font-family:"Courier New",ui-monospace,monospace}
+body.retro canvas{background:#aebc85;border:10px solid #1b2025;border-radius:14px;image-rendering:pixelated;
+ box-shadow:inset 0 0 22px rgba(44,51,31,.55),0 2px 0 rgba(255,255,255,.14)}
+body.retro .stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:14px;
+ background:repeating-linear-gradient(0deg,rgba(28,38,17,.10) 0 2px,transparent 2px 4px)}
+body.retro .overlay{background:rgba(174,188,133,.94);border-radius:14px;color:#1c2611}
+body.retro .overlay h2{color:#1c2611;font-family:"Courier New",ui-monospace,monospace;text-transform:uppercase}
+body.retro .overlay p{color:#2c3a1c}
+body.retro .overlay .big{color:#1c2611;font-family:"Courier New",ui-monospace,monospace}
+body.retro .btn{background:linear-gradient(180deg,#5b6770,#39424a);color:#eef3f6;border:2px solid #14181c;
+ border-radius:16px;box-shadow:0 4px 0 #14181c,inset 0 1px 0 rgba(255,255,255,.35)}
+body.retro .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #14181c}
+body.retro .btn.secondary{background:linear-gradient(180deg,#4c565f,#323b43);color:#dfe6ea;border:2px solid #14181c}
+body.retro .speeds button{background:#39424a;color:#aeb9c0;border:2px solid #14181c;border-radius:14px;
+ box-shadow:0 3px 0 #14181c}
+body.retro .speeds button[aria-pressed="true"]{background:linear-gradient(180deg,#cfe08a,#9db45e);color:#1c2611}
+body.retro .hist{background:rgba(185,196,140,.9);border:2px solid #2c331f;border-radius:8px}
+body.retro .hist h3{color:#1c2611;font-family:"Courier New",ui-monospace,monospace}
+body.retro .hist ol{color:#2c3a1c} body.retro .hist b{color:#1c2611}
+body.retro .msg{color:#cfe08a;font-family:"Courier New",ui-monospace,monospace}
+body.retro .pad button{border-radius:50%/42%;border:2px solid #14181c;color:#eef3f6;
+ background:linear-gradient(180deg,#5b6770,#39424a);
+ box-shadow:0 5px 0 #14181c,inset 0 1px 0 rgba(255,255,255,.35)}
+body.retro .pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #14181c;background:#2c343b}
+body.retro .pad button small{display:block;font-size:11px;color:#9fb0ba;font-family:"Courier New",ui-monospace,monospace}
+body.retro .hint,body.retro footer{color:#8b98a1}
+body.retro footer a{color:#aeb9c0}
+
+@media (max-height:700px){.pad button{height:54px}.brand{font-size:26px}}
+
+/* ===== RESPONSIVO TOTAL: celular, tablet, computador, iPhone e Android =====
+   Carcaca retro escala proporcional (largura fluida, raio/padding em clamp),
+   sem overflow horizontal em nenhuma largura; safe-area nos 4 lados. */
+html,body{overflow-x:hidden;max-width:100%}
+body{padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+ calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+ min-height:100dvh;align-items:flex-start}
+.wrap{width:min(100%,520px);margin-inline:auto}
+body.retro .wrap{border-radius:clamp(26px,9vw,44px);
+ padding:clamp(26px,7vw,34px) clamp(10px,4.5vw,18px) clamp(14px,4vw,20px)}
+canvas{max-width:100%;height:auto}
+.overlay{overflow-y:auto;justify-content:safe center;-webkit-overflow-scrolling:touch}
+.overlay>*{flex:0 0 auto}
+.controls button{flex:1 1 118px;max-width:190px;min-height:48px}
+.pad{grid-template-columns:repeat(3,minmax(60px,76px));width:min(100%,244px);margin-inline:auto}
+.pad button{min-height:56px;touch-action:manipulation}
+.speeds button{min-height:44px}
+.hud b{font-size:clamp(19px,6vw,24px)}
+.hist{max-height:38%;overflow-y:auto}
+
+/* celular pequeno (320-360px): tudo encolhe junto, nada corta */
+@media (max-width:380px){
+ .brand{font-size:clamp(22px,7.4vw,28px);letter-spacing:2px}
+ .sub{font-size:13px}
+ .hud{gap:6px}.hud span{font-size:10px;letter-spacing:1px}
+ .overlay{gap:7px;padding:12px}
+ .overlay h2{font-size:22px}.overlay p{font-size:14px}
+ .snake-demo{font-size:26px}
+ .btn{padding:13px 24px;font-size:16px}
+ .btn.secondary{padding:10px 14px;font-size:14px}
+ .speeds button{padding:8px 12px;font-size:14px}
+ .pad{gap:6px}.pad button{height:56px;font-size:22px}
+ .hint{font-size:12px}
+ body.retro canvas{border-width:7px}
+}
+/* tablet e computador: carcaca cresce um pouco, centrada */
+@media (min-width:768px){.wrap{width:min(100%,560px)}}
+@media (min-width:1200px){.wrap{width:min(100%,580px)}}
+/* telas baixas (landscape de celular): compacta para caber sem esconder o jogo */
+@media (max-height:560px){
+ .brand{font-size:22px}.sub{display:none}
+ .hud{margin:6px 0}.hud b{font-size:18px}
+ .wrap{width:min(100%,440px)}
+ .pad button{height:48px;min-height:48px}
+ .hint{display:none}
+ .overlay{gap:6px;padding:10px}.snake-demo{display:none}
+ body.retro .wrap{padding-top:24px}
+}
+/* landscape largo e baixo: jogo a esquerda, controles a direita */
+@media (orientation:landscape) and (max-height:560px) and (min-width:640px){
+ .wrap{width:min(100%,860px);display:grid;grid-template-columns:minmax(0,1fr) 270px;
+  column-gap:18px;align-items:start;text-align:center}
+ .brand,.sub,.hud,.stage,.msg{grid-column:1}
+ .msg{display:none}
+ .controls{grid-column:2;grid-row:3;margin-top:0}
+ .controls button{flex-basis:110px}
+ .pad{grid-column:2;grid-row:4}
+ .pad button{height:44px;min-height:44px}
+ footer{grid-column:1/-1;margin-top:4px}
+ .stage{width:min(100%,calc(100dvh - 150px));margin-inline:auto}
+}
+/* tablet/computador com altura curta: carcaca encolhe para caber na tela */
+@media (min-width:768px) and (max-height:950px){
+ .wrap{width:min(100%,560px,calc(100dvh - 285px))}
+}
+@media (prefers-reduced-motion:reduce){.snake-demo{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="brand">LEGACY VIPER</h1>
+  <p class="sub">O jogo da <b>cobrinha</b> da Legacy Patrimony 🐍</p>
+
+  <div class="hud" role="status" aria-label="Placar">
+    <div><span>Pontos</span><b id="score">0</b></div>
+    <div><span>Recorde</span><b id="best">0</b></div>
+    <div><span>Nível</span><b id="level">1</b></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="480" height="480" aria-label="Área do jogo da cobrinha. Deslize na tela ou use os botões de direção."></canvas>
+
+    <div class="overlay" id="startScreen">
+      <div class="snake-demo" aria-hidden="true">🟩🟩🟩🐍</div>
+      <h2>Pronto pra jogar?</h2>
+      <p>Pegue as <b>moedas douradas</b>, cresça sem bater nas paredes nem em você mesmo e bata seu recorde!</p>
+      <div class="speeds" role="group" aria-label="Velocidade do jogo">
+        <button data-speed="slow" aria-pressed="false">🐢 Lento</button>
+        <button data-speed="normal" aria-pressed="true">🐍 Normal</button>
+        <button data-speed="fast" aria-pressed="false">🚀 Rápido</button>
+      </div>
+      <button class="btn" id="playBtn">▶ Jogar agora</button>
+      <div class="hist" id="histStart" hidden><h3>Últimas partidas</h3><ol></ol></div>
+      <p style="font-size:13px">Deslize o dedo na tela, use os botões ou as setas do teclado.</p>
+    </div>
+
+    <div class="overlay" id="overScreen" hidden>
+      <h2>Fim de jogo!</h2>
+      <div class="big" id="finalScore">0</div>
+      <p id="overText">pontos</p>
+      <div class="hist" id="histOver" hidden><h3>Histórico de pontos</h3><ol></ol></div>
+      <button class="btn" id="againBtn">↻ Jogar de novo</button>
+    </div>
+
+    <div class="overlay" id="pauseScreen" hidden>
+      <h2>⏸ Pausado</h2>
+      <p>Respira, campeão. A cobrinha te espera.</p>
+      <button class="btn" id="resumeBtn">▶ Continuar</button>
+    </div>
+  </div>
+
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <p class="sr" id="live" aria-live="assertive"></p>
+
+  <div class="controls">
+    <button class="btn secondary" id="pauseBtn" aria-label="Pausar ou continuar">⏸ Pausar</button>
+    <button class="btn secondary" id="soundBtn" aria-label="Ligar ou desligar o som">🔊 Som</button>
+    <button class="btn secondary" id="restartBtn" aria-label="Reiniciar o jogo">↻ Reiniciar</button>
+    <button class="btn secondary" id="themeBtn" aria-label="Alternar visual celular antigo ou moderno">📱 Antigo</button>
+  </div>
+
+  <div class="pad" aria-label="Botões de direção">
+    <span class="empty"></span><button data-dir="up" aria-label="Para cima">▲<small>2</small></button><span class="empty"></span>
+    <button data-dir="left" aria-label="Para esquerda">◀<small>4</small></button>
+    <button data-dir="down" aria-label="Para baixo">▼<small>8</small></button>
+    <button data-dir="right" aria-label="Para direita">▶<small>6</small></button>
+  </div>
+
+  <p class="hint">Cada moeda vale 10 pontos. A cada 50 pontos você sobe de nível e a cobrinha acelera!</p>
+  <footer>Legacy Viper © Legacy Patrimony • <a href="privacidade.html">Política de privacidade</a></footer>
+</main>
+
+<script>
+"use strict";
+const c=document.getElementById('game'),x=c.getContext('2d'),N=20,S=480/N;
+const $=id=>document.getElementById(id);
+let snake,dir,next,food,score,level,timer=null,state='start'; // start|playing|paused|over
+let best=+localStorage.getItem('legacyViperBest')||0;
+let soundOn=localStorage.getItem('legacyViperSound')!=='0';
+let speedMode=['slow','normal','fast'].includes(localStorage.getItem('legacyViperSpeed'))
+  ?localStorage.getItem('legacyViperSpeed'):'normal';
+let history=[];try{history=JSON.parse(localStorage.getItem('legacyViperHistory')||'[]')}catch(e){history=[]}
+if(!Array.isArray(history))history=[];
+let particles=[];
+$('best').textContent=best;
+
+/* ---- som: jingle original gerado no aparelho (sem arquivo, sem coleta) ---- */
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type='square',v=.06){if(!soundOn)return;const ac=audio();if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(v,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t0+d);
+  o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}
+const sfx={
+  coin(){tone(988,0,.09);tone(1319,.07,.14)},
+  level(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.16,'square',.07))},
+  over(){[392,330,262,196].forEach((f,i)=>tone(f,i*.16,.22,'triangle',.08))},
+  start(){[523,659,784].forEach((f,i)=>tone(f,i*.08,.14))}
+};
+
+/* ---- musiquinha original em loop (melodia e letra proprias, sem plagio) ----
+   Toque monofonico de celular tijolao + cantiga infantil chiclete: uma nota
+   de cada vez, onda quadrada com bips curtos e pausas entre as frases.
+   Letra original: "Alo, alo, cobrinha / no tijolao da vovo! / Pega a moeda
+   dourada / gira, gira, sem dar no! / Dois, quatro, seis e oito / todo mundo
+   quer jogar: / quem bater o recorde / vai o Brasil festejar!"
+   Volume baixo para os sons da moeda ficarem por cima. Comeca no toque em
+   Jogar, para na pausa/fim de jogo e respeita o mudo. */
+const NOTE={B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880};
+/* refrão original "alo, alo, cobrinha" — 32 colcheias a 132 bpm (~7,3s o loop) */
+const MELODY=['C5','E5','G5','E5','A5','G5','E5','D5',
+              'C5','D5','E5','G5','E5','D5','C5',null,
+              'E5','E5','F5','G5','A5','G5','E5','D5',
+              'C5','E5','G5','A5','G5','E5','D5','C5'];
+const music={timer:null,step:0,nextAt:0,
+  stepDur:60/132/2, // colcheia a 132 bpm
+  play(){ if(!soundOn||this.timer)return; const ac=audio(); if(!ac)return;
+    this.step=0; this.nextAt=ac.currentTime+.06;
+    const tick=()=>{ if(!soundOn)return this.stop();
+      while(this.nextAt<ac.currentTime+.28){ this.schedule(this.step,this.nextAt);
+        this.nextAt+=this.stepDur; this.step=(this.step+1)%MELODY.length; } };
+    tick(); this.timer=setInterval(tick,90); },
+  schedule(i,when){ const ac=AC; if(!ac)return;
+    const m=MELODY[i];
+    if(m){ // bip monofonico de tijolao: onda quadrada curta, silencio entre notas
+      const o=ac.createOscillator(),g=ac.createGain(),gate=this.stepDur*.68;
+      o.type='square'; o.frequency.value=NOTE[m];
+      g.gain.setValueAtTime(.0001,when);
+      g.gain.exponentialRampToValueAtTime(.032,when+.008);
+      g.gain.setValueAtTime(.032,when+gate*.72);
+      g.gain.exponentialRampToValueAtTime(.0001,when+gate);
+      o.connect(g).connect(ac.destination); o.start(when); o.stop(when+gate+.02);
+    }
+  },
+  stop(){ if(this.timer){clearInterval(this.timer); this.timer=null;} }
+};
+function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+
+/* ---- jogo ---- */
+function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+  while(snake.some(p=>p.x===food.x&&p.y===food.y))}
+function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir=next={x:1,y:0};score=0;level=1;particles=[];placeFood();draw();hud()}
+function hud(){$('score').textContent=score;$('best').textContent=best;$('level').textContent=level}
+let retroTheme=localStorage.getItem('legacyViperTheme')!=='modern'; // nostalgia por padrao
+function draw(){
+  if(retroTheme)return drawRetro();
+  x.fillStyle='#071f10';x.fillRect(0,0,480,480);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){if((i+j)%2===0){x.fillStyle='rgba(141,255,106,.045)';x.fillRect(i*S,j*S,S,S)}}
+  // moeda dourada pulsante
+  const t=Date.now()/300,r=S*.34+Math.sin(t)*1.6,cx=food.x*S+S/2,cy=food.y*S+S/2;
+  x.save();x.shadowColor='#f2c94c';x.shadowBlur=14;
+  x.fillStyle='#f2c94c';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  x.fillStyle='#ffe27a';x.beginPath();x.arc(cx,cy,r*.62,0,7);x.fill();
+  x.fillStyle='#a97e12';x.font='bold '+Math.round(r)+'px system-ui';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('$',cx,cy+1);x.restore();
+  // cobrinha com degradê e olhos
+  snake.forEach((p,i)=>{
+    const g=x.createLinearGradient(p.x*S,p.y*S,p.x*S+S,p.y*S+S);
+    if(i===0){g.addColorStop(0,'#b6ff8f');g.addColorStop(1,'#57e389')}
+    else{const k=1-i/Math.max(snake.length,1)*.55;g.addColorStop(0,'rgba(87,227,137,'+k+')');g.addColorStop(1,'rgba(23,122,56,'+k+')')}
+    x.fillStyle=g;x.beginPath();
+    if(x.roundRect)x.roundRect(p.x*S+1.5,p.y*S+1.5,S-3,S-3,7);else x.rect(p.x*S+1.5,p.y*S+1.5,S-3,S-3);
+    x.fill();
+    if(i===0){const ex=p.x*S+S/2+dir.x*4,ey=p.y*S+S/2+dir.y*4,ox=dir.y*5,oy=dir.x*5;
+      x.fillStyle='#04150c';
+      [[ex+ox,ey+oy],[ex-ox,ey-oy]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.6,0,7);x.fill()})}
+  });
+  // partículas da moeda
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;
+    x.fillStyle='rgba(255,226,122,'+(p.life/22)+')';x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()});
+}
+
+/* LCD monocromatico esverdeado: blocos pixelados, mesma grade 20x20 */
+function drawRetro(){
+  x.fillStyle='#aebc85';x.fillRect(0,0,480,480);
+  x.fillStyle='rgba(44,51,31,.14)';
+  for(let i=0;i<=N;i++){x.fillRect(i*S,0,1,480);x.fillRect(0,i*S,480,1)}
+  const ink='#1c2611',ink2='#3a4a24';
+  // comida: losango pixelado piscando
+  if(Math.floor(Date.now()/350)%2===0){
+    const cx=food.x*S+S/2,cy=food.y*S+S/2;x.fillStyle=ink;
+    x.fillRect(cx-3,cy-9,6,6);x.fillRect(cx-9,cy-3,6,6);x.fillRect(cx-3,cy-3,6,6);
+    x.fillRect(cx+3,cy-3,6,6);x.fillRect(cx-3,cy+3,6,6);
+  }
+  // cobrinha em blocos com respiro de 2px, cabeca com olhos vazados
+  snake.forEach((p,i)=>{
+    x.fillStyle=i===0?ink:ink2;
+    x.fillRect(p.x*S+2,p.y*S+2,S-4,S-4);
+    if(i===0){x.fillStyle='#aebc85';
+      const ex=p.x*S+S/2+dir.x*4,ey=p.y*S+S/2+dir.y*4,ox=dir.y*5,oy=dir.x*5;
+      x.fillRect(ex+ox-2,ey+oy-2,4,4);x.fillRect(ex-ox-2,ey-oy-2,4,4)}
+  });
+}
+
+function speed(){const base={slow:255,normal:175,fast:118}[speedMode];
+  const floor={slow:150,normal:72,fast:55}[speedMode];
+  return Math.max(floor,base-(level-1)*13)}
+function loop(){clearInterval(timer);timer=setInterval(()=>{step();draw()},speed())}
+function step(){
+  dir=next;const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(p=>p.x===h.x&&p.y===h.y))return gameOver();
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y){
+    score+=10;sfx.coin();buzz(18);
+    for(let i=0;i<14;i++)particles.push({x:h.x*S+S/2,y:h.y*S+S/2,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:22});
+    if(score%50===0){level++;sfx.level();say('Nível '+level+'! A cobrinha acelerou.');loop()}
+    placeFood();
+  }else snake.pop();
+  hud();
+}
+function renderHistory(){
+  const label={slow:'🐢 lento',normal:'🐍 normal',fast:'🚀 rápido'};
+  const rows=history.slice(0,5).map(h=>{
+    const d=new Date(h.at);
+    const when=isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+
+      d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    return '<li><span>'+when+' • nv '+h.level+' • '+(label[h.speed]||'')+'</span><b>'+h.score+' pts</b></li>';
+  }).join('');
+  ['histStart','histOver'].forEach(id=>{const el=$(id);if(!el)return;
+    el.hidden=!history.length;el.querySelector('ol').innerHTML=rows;});
+}
+function say(t){$('msg').textContent=t;$('live').textContent=t}
+function show(id){['startScreen','overScreen','pauseScreen'].forEach(s=>$(s).hidden=s!==id)}
+function start(){audio();reset();state='playing';show(null);say('Valendo! Pegue as moedas douradas.');sfx.start();music.play();loop()}
+function pause(on){
+  if(on&&state==='playing'){state='paused';clearInterval(timer);music.stop();show('pauseScreen');say('Pausado.')}
+  else if(!on&&state==='paused'){state='playing';show(null);say('Valendo!');music.play();loop()}
+}
+function gameOver(){
+  state='over';clearInterval(timer);music.stop();sfx.over();buzz([60,40,90]);
+  const novo=score>best;
+  if(novo){best=score;localStorage.setItem('legacyViperBest',best)}
+  history.unshift({score:score,level:level,speed:speedMode,at:Date.now()});
+  history=history.slice(0,10);
+  try{localStorage.setItem('legacyViperHistory',JSON.stringify(history))}catch(e){}
+  renderHistory();
+  $('finalScore').textContent=score;
+  $('overText').textContent=novo?'pontos — novo recorde! 🏆':'pontos • recorde: '+best;
+  show('overScreen');say('Fim de jogo! '+score+' pontos.');hud();
+}
+function setDir(d){const m={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[d];
+  if(m&&state==='playing'&&!(m.x===-dir.x&&m.y===-dir.y))next=m}
+
+function speedLabel(){document.querySelectorAll('[data-speed]').forEach(b=>
+  b.setAttribute('aria-pressed',String(b.dataset.speed===speedMode)))}
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{
+  speedMode=b.dataset.speed;localStorage.setItem('legacyViperSpeed',speedMode);speedLabel();
+  say('Velocidade: '+{slow:'lento 🐢',normal:'normal 🐍',fast:'rápido 🚀'}[speedMode]);
+  if(state==='playing')loop();});
+speedLabel();
+$('playBtn').onclick=start;
+$('againBtn').onclick=start;
+$('restartBtn').onclick=start;
+$('resumeBtn').onclick=()=>pause(false);
+$('pauseBtn').onclick=()=>pause(state==='playing');
+function soundLabel(){$('soundBtn').textContent=soundOn?'🔊 Som':'🔇 Mudo'}
+$('soundBtn').onclick=()=>{soundOn=!soundOn;localStorage.setItem('legacyViperSound',soundOn?'1':'0');soundLabel();if(soundOn){sfx.coin();if(state==='playing')music.play()}else music.stop()};
+soundLabel();
+
+document.querySelectorAll('[data-dir]').forEach(b=>
+  b.addEventListener('pointerdown',e=>{e.preventDefault();setDir(b.dataset.dir)}));
+addEventListener('keydown',e=>{
+  const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+           w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'}[e.key];
+  if(m){e.preventDefault();setDir(m)}
+  if(e.key===' '){e.preventDefault();
+    if(state==='playing')pause(true);else if(state==='paused')pause(false);else start()}
+});
+let tx,ty;
+c.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+c.addEventListener('touchmove',e=>{e.preventDefault();
+  const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
+  if(Math.hypot(dx,dy)>22){setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+    tx=e.touches[0].clientX;ty=e.touches[0].clientY}},{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+
+function applyTheme(){document.body.classList.toggle('retro',retroTheme);
+  $('themeBtn').textContent=retroTheme?'✨ Moderno':'📱 Antigo';draw()}
+$('themeBtn').onclick=()=>{retroTheme=!retroTheme;
+  localStorage.setItem('legacyViperTheme',retroTheme?'retro':'modern');applyTheme();
+  say(retroTheme?'Visual celular antigo 📱':'Visual Legacy moderno ✨')};
+reset();renderHistory();show('startScreen');applyTheme();
+setInterval(()=>{if(state!=='playing')draw()},120); // moeda pulsa nas telas paradas
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
