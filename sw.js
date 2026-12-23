@@ -1,5 +1,5 @@
 // Alo, Cobrinha! offline apos primeira abertura/instalacao.
-const CACHE='alo-cobrinha-v3';
+const CACHE='alo-criancada-v4';
 const ASSETS=['./','./index.html','./privacidade.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);const r=await Promise.allSettled(ASSETS.map(u=>c.add(u)));if(r[1].status!=='fulfilled')throw new Error('index offline');await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});

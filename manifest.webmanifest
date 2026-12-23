@@ -1,7 +1,7 @@
 {
-  "name": "Alô, Cobrinha! — Legacy Viper",
-  "short_name": "Alô, Cobrinha!",
-  "description": "Jogo da cobrinha Legacy: antigo nostálgico e novo moderno, musiquinha, histórico e recorde. Offline após primeira instalação.",
+  "name": "Alô Criançada! Jogo da Cobrinha — Legacy Snake",
+  "short_name": "Alô Criançada!",
+  "description": "Jogo da cobrinha colorido da Criançada da Hora Legacy Kids: modo Criança, Antigo e Moderno, musiquinha, histórico e recorde. Offline após primeira instalação.",
   "lang": "pt-BR",
   "id": "./index.html",
   "start_url": "./index.html",
@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#04150c",
-  "theme_color": "#062015",
+  "background_color": "#7ed6ff",
+  "theme_color": "#37d67a",
   "icons": [
     {
       "src": "icons/icon-192.png",

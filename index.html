@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Alô, Cobrinha! — Legacy Viper</title>
-<meta name="description" content="Legacy Viper: o jogo da cobrinha da Legacy Patrimony. Pegue as moedas douradas, suba de nível e bata seu recorde.">
-<meta name="theme-color" content="#062015">
+<title>Alô Criançada! Jogo da Cobrinha — Legacy Snake</title>
+<meta name="description" content="Alô Criançada! Jogo da Cobrinha — Legacy Snake, da Criançada da Hora Legacy Kids. Pegue as maçãs, suba de nível e bata seu recorde.">
+<meta name="theme-color" content="#37d67a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Alô, Cobrinha!">
+<meta name="apple-mobile-web-app-title" content="Alô Criançada!">
 <style>
 :root{--bg:#04150c;--panel:#0a2a18;--panel2:#0e3a20;--line:#c9a227;--gold:#f2c94c;--gold2:#ffe27a;--green:#57e389;--green2:#8dff6a;--text:#f4fff6;--muted:#b9d8c0;--danger:#ff7a6b;--radius:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -116,6 +116,28 @@ body.retro footer a{color:#aeb9c0}
 
 @media (max-height:700px){.pad button{height:54px}.brand{font-size:26px}}
 
+
+/* ===== MODO CRIANCA COLORIDO: Alô Criançada / Legacy Snake ===== */
+body.kid{background:linear-gradient(#7ed6ff,#c8f7ff 45%,#8ee388);color:#17351f;font-family:"Comic Sans MS","Baloo 2",system-ui,sans-serif}
+body.kid .wrap{background:#fffdf4;border:6px solid #ffd93d;border-radius:36px;box-shadow:0 18px 40px #0003;padding:18px 14px}
+body.kid .brand{background:none;-webkit-text-fill-color:#159947;color:#159947;text-shadow:2px 2px #ffe66d;letter-spacing:1px}
+body.kid .sub{color:#ff6b35;font-weight:800}body.kid .sub b{color:#9b5de5}
+body.kid .hud div{background:#e8fff0;border:3px solid #37d67a;border-radius:999px}
+body.kid .hud span{color:#49624f}body.kid .hud b{color:#ff5d8f}
+body.kid canvas{background:linear-gradient(#b8f1ff,#eaffea);border:5px solid #37d67a;border-radius:28px;box-shadow:0 10px 24px #0002}
+body.kid .overlay{background:rgba(255,253,244,.92);border-radius:28px}
+body.kid .overlay h2{color:#159947}body.kid .overlay p{color:#49624f}body.kid .overlay .big{color:#ff5d8f}
+body.kid .btn{background:#ff5d8f;color:#fff;box-shadow:0 5px 0 #0003}
+body.kid .btn.secondary{background:#ffcf3f;color:#17351f;border:0;box-shadow:0 4px 0 #0003}
+body.kid .speeds button{background:#dff3ff;color:#17351f;border:3px solid #4cc9f0}
+body.kid .speeds button[aria-pressed="true"]{background:#ffcf3f;border-color:#ff8c42}
+body.kid .hist{background:#fff;border:3px solid #ffd93d}body.kid .hist h3{color:#9b5de5}
+body.kid .hist ol{color:#49624f}body.kid .hist b{color:#159947}
+body.kid .msg{color:#9b5de5}
+body.kid .pad button{background:#fff;border:4px solid #37d67a;color:#159947;border-radius:20px;box-shadow:0 4px 0 #0003}
+body.kid .pad button small{color:#ff6b35}
+body.kid .hint,body.kid footer{color:#49624f}body.kid footer a{color:#9b5de5}
+
 /* ===== RESPONSIVO TOTAL: celular, tablet, computador, iPhone e Android =====
    Carcaca retro escala proporcional (largura fluida, raio/padding em clamp),
    sem overflow horizontal em nenhuma largura; safe-area nos 4 lados. */
@@ -186,8 +208,8 @@ canvas{max-width:100%;height:auto}
 </head>
 <body>
 <main class="wrap">
-  <h1 class="brand">LEGACY VIPER</h1>
-  <p class="sub">O jogo da <b>cobrinha</b> da Legacy Patrimony 🐍</p>
+  <div aria-hidden="true" style="font-size:26px">🌈 ⭐ 🍎 🐍 🍎 ⭐ 🌈</div><h1 class="brand">Alô Criançada!</h1>
+  <p class="sub">Jogo da Cobrinha • Legacy Snake<br><b>Criançada da Hora Legacy Kids</b></p>
 
   <div class="hud" role="status" aria-label="Placar">
     <div><span>Pontos</span><b id="score">0</b></div>
@@ -199,9 +221,9 @@ canvas{max-width:100%;height:auto}
     <canvas id="game" width="480" height="480" aria-label="Área do jogo da cobrinha. Deslize na tela ou use os botões de direção."></canvas>
 
     <div class="overlay" id="startScreen">
-      <div class="snake-demo" aria-hidden="true">🟩🟩🟩🐍</div>
+      <div class="snake-demo" aria-hidden="true">🌈🍎🐍⭐</div>
       <h2>Pronto pra jogar?</h2>
-      <p>Pegue as <b>moedas douradas</b>, cresça sem bater nas paredes nem em você mesmo e bata seu recorde!</p>
+      <p>Pegue as <b>maçãs vermelhas</b>, cresça sem bater nas paredes nem em você mesmo e bata seu recorde!</p>
       <div class="speeds" role="group" aria-label="Velocidade do jogo">
         <button data-speed="slow" aria-pressed="false">🐢 Lento</button>
         <button data-speed="normal" aria-pressed="true">🐍 Normal</button>
@@ -234,7 +256,7 @@ canvas{max-width:100%;height:auto}
     <button class="btn secondary" id="pauseBtn" aria-label="Pausar ou continuar">⏸ Pausar</button>
     <button class="btn secondary" id="soundBtn" aria-label="Ligar ou desligar o som">🔊 Som</button>
     <button class="btn secondary" id="restartBtn" aria-label="Reiniciar o jogo">↻ Reiniciar</button>
-    <button class="btn secondary" id="themeBtn" aria-label="Alternar visual celular antigo ou moderno">📱 Antigo</button>
+    <button class="btn secondary" id="themeBtn" aria-label="Alternar visual criança, antigo ou moderno">📱 Antigo</button>
   </div>
 
   <div class="pad" aria-label="Botões de direção">
@@ -244,8 +266,8 @@ canvas{max-width:100%;height:auto}
     <button data-dir="right" aria-label="Para direita">▶<small>6</small></button>
   </div>
 
-  <p class="hint">Cada moeda vale 10 pontos. A cada 50 pontos você sobe de nível e a cobrinha acelera!</p>
-  <footer>Legacy Viper © Legacy Patrimony • <a href="privacidade.html">Política de privacidade</a></footer>
+  <p class="hint">Cada maçã vale 10 pontos. A cada 50 pontos você sobe de nível e a cobrinha acelera!</p>
+  <footer>Alô Criançada! Legacy Snake © Legacy Patrimony • <a href="privacidade.html">Política de privacidade</a></footer>
 </main>
 
 <script>
@@ -319,8 +341,9 @@ function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.ra
   while(snake.some(p=>p.x===food.x&&p.y===food.y))}
 function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir=next={x:1,y:0};score=0;level=1;particles=[];placeFood();draw();hud()}
 function hud(){$('score').textContent=score;$('best').textContent=best;$('level').textContent=level}
-let retroTheme=localStorage.getItem('legacyViperTheme')!=='modern'; // nostalgia por padrao
+let themeMode=['kid','retro','modern'].includes(localStorage.getItem('legacyViperTheme'))?localStorage.getItem('legacyViperTheme'):'kid';let retroTheme=themeMode==='retro';
 function draw(){
+  if(themeMode==='kid')return drawKid();
   if(retroTheme)return drawRetro();
   x.fillStyle='#071f10';x.fillRect(0,0,480,480);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){if((i+j)%2===0){x.fillStyle='rgba(141,255,106,.045)';x.fillRect(i*S,j*S,S,S)}}
@@ -347,6 +370,41 @@ function draw(){
   particles=particles.filter(p=>p.life>0);
   particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;
     x.fillStyle='rgba(255,226,122,'+(p.life/22)+')';x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()});
+}
+
+
+/* Modo Crianca: ceu, jardim, maca vermelha, cobrinha verde/amarela, confete */
+function drawKid(){
+  const grd=x.createLinearGradient(0,0,0,480);grd.addColorStop(0,'#aee9ff');grd.addColorStop(.72,'#eaffea');grd.addColorStop(1,'#8ee388');
+  x.fillStyle=grd;x.fillRect(0,0,480,480);
+  x.fillStyle='#ffd93d';x.beginPath();x.arc(425,52,34,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.95)';[[82,52],[118,45],[318,72]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],27,0,7);x.arc(p[0]+32,p[1]+5,21,0,7);x.fill()});
+  x.fillStyle='#7ee081';x.fillRect(0,408,480,72);x.fillStyle='#37d67a';
+  for(let i=0;i<480;i+=30){x.beginPath();x.arc(i,416,22,Math.PI,0);x.fill()}
+  ['#ff5d8f','#ffd93d','#9b5de5','#ff8c42','#4cc9f0'].forEach((col,i)=>{let px=42+i*98,py=448+(i%2)*16;x.fillStyle=col;for(let a=0;a<6;a++){x.beginPath();x.arc(px+Math.cos(a)*9,py+Math.sin(a)*9,7,0,7);x.fill()}x.fillStyle='#fff3b0';x.beginPath();x.arc(px,py,6,0,7);x.fill()});
+  x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1;
+  for(let i=0;i<=480;i+=S){x.beginPath();x.moveTo(i,0);x.lineTo(i,480);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(480,i);x.stroke()}
+  // maca vermelha pulsante
+  const cx=food.x*S+S/2,cy=food.y*S+S/2,r=S*.38+Math.sin(Date.now()/280)*1.4;
+  x.save();x.shadowColor='#ff3b30';x.shadowBlur=12;x.fillStyle='#ff3b30';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.restore();
+  x.strokeStyle='#8b1e1e';x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+  x.strokeStyle='#7a4a21';x.lineWidth=4;x.beginPath();x.moveTo(cx,cy-r+2);x.quadraticCurveTo(cx+4,cy-r-10,cx+13,cy-r-13);x.stroke();
+  x.fillStyle='#37d67a';x.beginPath();x.ellipse(cx+16,cy-r-10,11,6,-.6,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(cx-r*.35,cy-r*.35,4.5,0,7);x.fill();
+  // cobrinha verde/amarela redondinha
+  for(let i=snake.length-1;i>=0;i--){const p=snake[i],px=p.x*S+S/2,py=p.y*S+S/2,rr=i===0?S*.48:S*.42;
+    x.fillStyle=i%2?'#ffd93d':'#20c997';x.beginPath();x.arc(px,py,rr,0,7);x.fill();
+    x.strokeStyle='#0b7a43';x.lineWidth=2.5;x.stroke();
+    if(i===0){const ex=px+dir.x*5,ey=py+dir.y*5,ox=dir.y*6,oy=dir.x*6;
+      x.fillStyle='white';[[ex+ox,ey+oy],[ex-ox,ey-oy]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,5,0,7);x.fill()});
+      x.fillStyle='#17351f';[[ex+ox+dir.x*2,ey+oy+dir.y*2],[ex-ox+dir.x*2,ey-oy+dir.y*2]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.5,0,7);x.fill()});
+      x.strokeStyle='#ff5d8f';x.lineWidth=3;x.beginPath();const tx2=px+dir.x*rr,ty2=py+dir.y*rr;
+      x.moveTo(tx2,ty2);x.lineTo(tx2+dir.x*9,ty2+dir.y*9);x.stroke();}}
+  // confete colorido ao pontuar
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;
+    x.fillStyle=['#ff5d8f','#ffd93d','#37d67a','#4cc9f0','#9b5de5'][Math.abs(p.life)%5];
+    x.globalAlpha=Math.max(p.life/22,0);x.fillRect(p.x,p.y,6,9);x.globalAlpha=1});
 }
 
 /* LCD monocromatico esverdeado: blocos pixelados, mesma grade 20x20 */
@@ -400,7 +458,7 @@ function renderHistory(){
 }
 function say(t){$('msg').textContent=t;$('live').textContent=t}
 function show(id){['startScreen','overScreen','pauseScreen'].forEach(s=>$(s).hidden=s!==id)}
-function start(){audio();reset();state='playing';show(null);say('Valendo! Pegue as moedas douradas.');sfx.start();music.play();loop()}
+function start(){audio();reset();state='playing';show(null);say('Valendo! Pegue as maçãs vermelhas.');sfx.start();music.play();loop()}
 function pause(on){
   if(on&&state==='playing'){state='paused';clearInterval(timer);music.stop();show('pauseScreen');say('Pausado.')}
   else if(!on&&state==='paused'){state='playing';show(null);say('Valendo!');music.play();loop()}
@@ -453,11 +511,13 @@ c.addEventListener('touchmove',e=>{e.preventDefault();
     tx=e.touches[0].clientX;ty=e.touches[0].clientY}},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-function applyTheme(){document.body.classList.toggle('retro',retroTheme);
-  $('themeBtn').textContent=retroTheme?'✨ Moderno':'📱 Antigo';draw()}
-$('themeBtn').onclick=()=>{retroTheme=!retroTheme;
-  localStorage.setItem('legacyViperTheme',retroTheme?'retro':'modern');applyTheme();
-  say(retroTheme?'Visual celular antigo 📱':'Visual Legacy moderno ✨')};
+function applyTheme(){retroTheme=themeMode==='retro';
+  document.body.classList.toggle('retro',themeMode==='retro');
+  document.body.classList.toggle('kid',themeMode==='kid');
+  $('themeBtn').textContent=themeMode==='kid'?'📱 Antigo':themeMode==='retro'?'✨ Moderno':'🌈 Criança';draw()}
+$('themeBtn').onclick=()=>{themeMode=themeMode==='kid'?'retro':themeMode==='retro'?'modern':'kid';
+  localStorage.setItem('legacyViperTheme',themeMode);applyTheme();
+  say(themeMode==='kid'?'Modo Criança colorido 🌈':themeMode==='retro'?'Visual celular antigo 📱':'Visual Legacy moderno ✨')};
 reset();renderHistory();show('startScreen');applyTheme();
 setInterval(()=>{if(state!=='playing')draw()},120); // moeda pulsa nas telas paradas
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
